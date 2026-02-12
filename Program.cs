@@ -18,10 +18,10 @@ else
     // lists are used since we do not know number of lines of data
     List<UInt64> Ids = [];
     List<string> Names = [];
-    List<string> Descriptions = [];
-    List<string> Species = [];
-    List<string> Appearance = [];
-    List<UInt64> Year = [];
+    List<string?> Descriptions = [];
+    List<string?> Species = [];
+    List<string?> Appearance = [];
+    List<UInt64?> Year = [];
     // to populate the lists with data, read from the data file
     try
     {
@@ -96,8 +96,21 @@ else
                     string? AppearanceInput = Console.ReadLine();
                     // input the year the character was created
                     Console.WriteLine("Enter the year the character was created:");
-                    int? YearInput = Convert.ToInt32(Console.ReadLine());
-                    Console.WriteLine($"{Id}, {Name}, {Description}, {SpeciesInput}, {AppearanceInput}, {YearInput}");
+                    UInt64? YearInput = Convert.ToUInt64(Console.ReadLine());
+                    // Console.WriteLine($"{Id}, {Name}, {Description}, {SpeciesInput}, {AppearanceInput}, {YearInput}");
+                    // create file from data
+                    StreamWriter sw = new(file, true);
+                    sw.WriteLine($"{Id},{Name},{Description}, {SpeciesInput}, {AppearanceInput}, {YearInput}");
+                    sw.Close();
+                    // add new character details to Lists
+                    Ids.Add(Id);
+                    Names.Add(Name);
+                    Descriptions.Add(Description);
+                    Species.Add(SpeciesInput);
+                    Appearance.Add(AppearanceInput);
+                    Year.Add(YearInput);
+                    // log transaction
+                    logger.Info($"Character id {Id} added");
                 }
             } else {
                 logger.Error("You must enter a name");
