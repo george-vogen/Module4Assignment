@@ -14,15 +14,10 @@ if (!File.Exists(file))
 }
 else
 {
-    // create parallel lists of character details
+    // create list of characters
     // lists are used since we do not know number of lines of data
-    List<UInt64> Ids = [];
-    List<string> Names = [];
-    List<string?> Descriptions = [];
-    List<string?> Species = [];
-    List<string?> Appearance = [];
-    List<UInt64?> Year = [];
-    // to populate the lists with data, read from the data file
+    // to populate the list with data, read from the data file
+    List<Character> characters = [];
     try
     {
         StreamReader sr = new(file);
@@ -34,20 +29,22 @@ else
             // Console.WriteLine(line);
             if (line is not null)
             {
+                Character character = new();
                 // character details are separated with comma(,)
                 string[] characterDetails = line.Split(',');
                 // 1st array element contains id
-                Ids.Add(UInt64.Parse(characterDetails[0]));
+                character.Id = UInt64.Parse(characterDetails[0]);
                 // 2nd array element contains character name
-                Names.Add(characterDetails[1]);
+                character.Name = characterDetails[1] ?? string.Empty;
                 // 3rd array element contains character description
-                Descriptions.Add(characterDetails[2]);
+                character.Description = characterDetails[2] ?? string.Empty;
                 // 4th array element contains character species
-                Species.Add(characterDetails[3]);
+                character.Species = characterDetails[3] ?? string.Empty;
                 // 5th array element contains character's first appearance
-                Appearance.Add(characterDetails[4]);
+                character.Appearance = characterDetails[4] ?? string.Empty;
                 // 6th array element contains the year the character was created
-                Year.Add(UInt64.Parse(characterDetails[5]));
+                character.Year = UInt64.Parse(characterDetails[5]);
+                characters.Add(character);
             }
         }
         sr.Close();
@@ -71,46 +68,41 @@ else
         if (choice == "1")
         {
             // Add Character
+            Character character = new();
             Console.WriteLine("Enter new character name: ");
-            string? Name = Console.ReadLine();
-            if (!string.IsNullOrEmpty(Name)){
+            character.Name = Console.ReadLine() ?? string.Empty;
+            if (!string.IsNullOrEmpty(character.Name)){
                 // check for duplicate name
-                List<string> LowerCaseNames = Names.ConvertAll(n => n.ToLower());
-                if (LowerCaseNames.Contains(Name.ToLower()))
+                List<string> LowerCaseNames = characters.ConvertAll(character => character.Name.ToLower());
+                if (LowerCaseNames.Contains(character.Name.ToLower()))
                 {
-                    logger.Info($"Duplicate name {Name}");
+                    logger.Info($"Duplicate name {character.Name}");
                 }
                 else
                 {
                     // generate id - use max value in Ids + 1
-                    UInt64 Id = Ids.Max() + 1;
-                    Console.WriteLine($"{Id}, {Name}");
+                    character.Id = characters.Max(character => character.Id) + 1;
                     // input character description
                     Console.WriteLine("Enter description:");
-                    string? Description = Console.ReadLine();
+                    character.Description = Console.ReadLine() ?? string.Empty;
                     // input character species
                     Console.WriteLine("Enter species:");
-                    string? SpeciesInput = Console.ReadLine();
+                    character.Species = Console.ReadLine() ?? string.Empty;
                     // input character's first appearance
                     Console.WriteLine("Enter the characters first appearance:");
-                    string? AppearanceInput = Console.ReadLine();
+                    character.Appearance = Console.ReadLine() ?? string.Empty;
                     // input the year the character was created
                     Console.WriteLine("Enter the year the character was created:");
-                    UInt64? YearInput = Convert.ToUInt64(Console.ReadLine());
+                    character.Year = Convert.ToUInt64(Console.ReadLine());
                     // Console.WriteLine($"{Id}, {Name}, {Description}, {SpeciesInput}, {AppearanceInput}, {YearInput}");
                     // create file from data
                     StreamWriter sw = new(file, true);
-                    sw.WriteLine($"{Id},{Name},{Description}, {SpeciesInput}, {AppearanceInput}, {YearInput}");
+                    sw.WriteLine($"{character.Id},{character.Name},{character.Description}, {character.Species}, {character.Appearance}, {character.Year}");
                     sw.Close();
                     // add new character details to Lists
-                    Ids.Add(Id);
-                    Names.Add(Name);
-                    Descriptions.Add(Description);
-                    Species.Add(SpeciesInput);
-                    Appearance.Add(AppearanceInput);
-                    Year.Add(YearInput);
+                    characters.Add(character);
                     // log transaction
-                    logger.Info($"Character id {Id} added");
+                    logger.Info($"Character id {character.Id} added");
                 }
             } else {
                 logger.Error("You must enter a name");
@@ -119,17 +111,9 @@ else
         else if (choice == "2")
         {
             // Display All Characters
-            // loop thru Lists
-            for (int i = 0; i < Ids.Count; i++)
+            foreach(Character character in characters)
             {
-                // display character details
-                Console.WriteLine($"Id: {Ids[i]}");
-                Console.WriteLine($"Name: {Names[i]}");
-                Console.WriteLine($"Description: {Descriptions[i]}");
-                Console.WriteLine($"Species: {Species[i]}");
-                Console.WriteLine($"First appearance: {Appearance[i]}");
-                Console.WriteLine($"Year created: {Year[i]}");
-                Console.WriteLine();
+                Console.WriteLine(character.Display());
             }
         }
     } while (choice == "1" || choice == "2");
