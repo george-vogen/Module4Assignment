@@ -14,15 +14,10 @@ if (!File.Exists(file))
 }
 else
 {
-    // create parallel lists of character details
+    // create list of characters
     // lists are used since we do not know number of lines of data
-    List<UInt64> Ids = [];
-    List<string> Names = [];
-    List<string?> Descriptions = [];
-    List<string?> Species = [];
-    List<string?> Appearance = [];
-    List<UInt64?> Year = [];
-    // to populate the lists with data, read from the data file
+    // to populate the list with data, read from the data file
+    List<Character> characters = [];
     try
     {
         StreamReader sr = new(file);
@@ -34,20 +29,22 @@ else
             // Console.WriteLine(line);
             if (line is not null)
             {
+                Character character = new();
                 // character details are separated with comma(,)
                 string[] characterDetails = line.Split(',');
                 // 1st array element contains id
-                Ids.Add(UInt64.Parse(characterDetails[0]));
+                character.Id = UInt64.Parse(characterDetails[0]);
                 // 2nd array element contains character name
-                Names.Add(characterDetails[1]);
+                character.Name = characterDetails[1] ?? string.Empty;
                 // 3rd array element contains character description
-                Descriptions.Add(characterDetails[2]);
+                character.Description = characterDetails[2] ?? string.Empty;
                 // 4th array element contains character species
-                Species.Add(characterDetails[3]);
+                character.Species = characterDetails[3] ?? string.Empty;
                 // 5th array element contains character's first appearance
-                Appearance.Add(characterDetails[4]);
+                character.Appearance = characterDetails[4] ?? string.Empty;
                 // 6th array element contains the year the character was created
-                Year.Add(UInt64.Parse(characterDetails[5]));
+                character.Year = UInt64.Parse(characterDetails[5]);
+                characters.Add(character);
             }
         }
         sr.Close();
@@ -56,6 +53,7 @@ else
     {
         logger.Error(ex.Message);
     }
+    /*
     string? choice;
     do
     {
@@ -133,6 +131,7 @@ else
             }
         }
     } while (choice == "1" || choice == "2");
+    */
 }
 
 logger.Info("Program ended");
